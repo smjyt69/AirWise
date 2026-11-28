@@ -1,20 +1,11 @@
 import { DAYTIME } from '../config/constants.js';
+import { formatHour } from '../../public/js/format.js';
+
+export { formatHour };
 
 /**
  * @typedef {{time:string, aqi:number|null}} HourPoint  time is local "YYYY-MM-DDTHH:00"
  */
-
-/**
- * "13" -> "1 pm".
- * @param {number} hour 0-23
- * @returns {string}
- */
-export function formatHour(hour) {
-  const h = ((hour % 24) + 24) % 24;
-  const suffix = h < 12 ? 'am' : 'pm';
-  const twelve = h % 12 === 0 ? 12 : h % 12;
-  return `${twelve} ${suffix}`;
-}
 
 /**
  * @param {number} startHour
