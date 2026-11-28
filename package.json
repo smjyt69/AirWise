@@ -1,0 +1,17 @@
+{
+  "name": "airwise",
+  "version": "1.0.0",
+  "description": "AirWise: a GenAI-powered urban air quality assistant for families in Indian metros.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test",
+    "coverage": "node --test --experimental-test-coverage"
+  }
+}
