@@ -44,7 +44,7 @@ flowchart LR
 
 ## Gen AI services used, and where
 
-- **Google Gemini API** (model from `GEMINI_MODEL`, default `gemini-2.5-flash`), called from the server over REST with a JSON response schema:
+- **Google Gemini API** (model from `GEMINI_MODEL`, default `gemini-3.8-flash-lite`), called from the server over REST with a JSON response schema:
   1. personalised daily schedule and headline,
   2. plain-language explanation of each action and its impact,
   3. grounded follow-up chat.
