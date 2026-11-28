@@ -7,8 +7,10 @@ AirWise is a GenAI-assisted Urban Air Quality Assistant, built for PromptWars Ch
 short household profile into a daily plan: when to go out, how to protect the home, what to change in the commute, and
 what each choice is worth.
 =======
+
 AirWise is a GenAI-assisted Urban Air Quality Assistant, built for PromptWars Challenge 06. It turns live air data and a short household profile into a daily plan: when to go out, how to protect the home, what to change in the commute, and what each choice is worth.
->>>>>>> d1c799b095c63b15f01e0c3086c35f81ff217e61
+
+> > > > > > > d1c799b095c63b15f01e0c3086c35f81ff217e61
 
 > The free Render instance sleeps when idle, so the first visit can take up to a minute to load.
 
@@ -21,14 +23,17 @@ The persona drives the logic. Children, older adults, people with asthma or hear
 the household risk level and unlock specific advice. Commute mode, home type, cooking fuel, an existing purifier and
 budget shape which actions are recommended.
 =======
+
 The persona drives the logic. Children, older adults, people with asthma or heart conditions, and pregnancy each raise the household risk level and unlock specific advice. Commute mode, home type, cooking fuel, an existing purifier and budget shape which actions are recommended.
->>>>>>> d1c799b095c63b15f01e0c3086c35f81ff217e61
+
+> > > > > > > d1c799b095c63b15f01e0c3086c35f81ff217e61
 
 ## Approach and logic
 
 The key design choice is a split between **facts** and **wording**:
 
 <<<<<<< HEAD
+
 | Layer                                                   | Who does it                                                         | Why                               |
 | ------------------------------------------------------- | ------------------------------------------------------------------- | --------------------------------- |
 | AQI, pollutants, hourly forecast                        | Open-Meteo, fetched by the server and never trusted from the client | Real data, no API key needed      |
@@ -57,12 +62,12 @@ and finally shows the rule-based plan with a notice. The page never breaks.
    CO2 saved and the average estimated exposure reduction.
 5. **Ask AirWise** answers follow-up questions grounded in the same facts. Emergency or self-harm wording is intercepted
    before any model call and receives fixed guidance (112, and Tele-MANAS 14416).
-=======
-| Layer | Who does it | Why |
-|---|---|---|
-| AQI, pollutants, hourly forecast | Open-Meteo, fetched by the server and never trusted from the client | Real data, no API key needed |
-| Risk level, ranked actions, impact numbers | **Deterministic rule engine** (`src/engine`) | Testable, no hallucinated numbers |
-| Personal day plan, plain-language reasons, chat answers | **Google Gemini** (`src/services/gemini.js`) | Natural, personalised wording |
+   \=======
+   | Layer                                                   | Who does it                                                         | Why                               |
+   | ------------------------------------------------------- | ------------------------------------------------------------------- | --------------------------------- |
+   | AQI, pollutants, hourly forecast                        | Open-Meteo, fetched by the server and never trusted from the client | Real data, no API key needed      |
+   | Risk level, ranked actions, impact numbers              | **Deterministic rule engine** (`src/engine`)                        | Testable, no hallucinated numbers |
+   | Personal day plan, plain-language reasons, chat answers | **Google Gemini** (`src/services/gemini.js`)                        | Natural, personalised wording     |
 
 Gemini only explains and personalises what the engine produced. Its output is schema-checked, stripped of markup, and matched against known action ids. If Gemini is overloaded or unavailable, AirWise retries, then tries a fallback model, and finally shows the rule-based plan with a notice. The page never breaks.
 
@@ -77,7 +82,8 @@ Gemini only explains and personalises what the engine produced. Its output is sc
 3. Gemini writes the headline, a morning-to-night schedule and a short "why" for each action.
 4. The user ticks off the actions they did. The tracker, stored in the browser only, shows the week's actions, estimated CO2 saved and the average estimated exposure reduction.
 5. **Ask AirWise** answers follow-up questions grounded in the same facts. Emergency or self-harm wording is intercepted before any model call and receives fixed guidance (112, and Tele-MANAS 14416).
->>>>>>> d1c799b095c63b15f01e0c3086c35f81ff217e61
+
+> > > > > > > d1c799b095c63b15f01e0c3086c35f81ff217e61
 
 ```mermaid
 flowchart LR
@@ -97,8 +103,10 @@ flowchart LR
 **Google Gemini API**, called from the Node backend over REST with a JSON response schema. The default model is
 `gemini-3.5-flash-lite`, with an optional fallback model.
 =======
+
 **Google Gemini API**, called from the Node backend over REST with a JSON response schema. The default model is `gemini-3.5-flash-lite`, with an optional fallback model.
->>>>>>> d1c799b095c63b15f01e0c3086c35f81ff217e61
+
+> > > > > > > d1c799b095c63b15f01e0c3086c35f81ff217e61
 
 1. A personalised daily schedule and headline, built from the engine's facts.
 2. Plain-language explanations of why each action matters and its estimated impact.
@@ -113,12 +121,14 @@ times, then the fallback model is tried, then the rule-based plan is shown.
 Requires **Node 22 or newer**. The app has **no runtime dependencies**. Development tools (ESLint, Prettier, jsdom,
 axe-core) are installed with `npm install`.
 =======
+
 Gemini never supplies AQI numbers or risk levels. Temporary errors (overload, rate limit, network) are retried up to 3 times, then the fallback model is tried, then the rule-based plan is shown.
 
 ## Run it locally
 
 Requires **Node 22 or newer**. There are **no runtime dependencies**, so nothing needs installing.
->>>>>>> d1c799b095c63b15f01e0c3086c35f81ff217e61
+
+> > > > > > > d1c799b095c63b15f01e0c3086c35f81ff217e61
 
 ```bash
 cp .env.example .env     # on Windows, create a file named .env by hand
@@ -136,6 +146,7 @@ npm run coverage
 Without a key the app runs in rule-based mode. Open `/healthz` to see whether AI is on (`"ai":true`).
 
 <<<<<<< HEAD
+
 ### Commands
 
 | Command                | What it does                                                 |
@@ -156,31 +167,34 @@ Without a key the app runs in rule-based mode. Open `/healthz` to see whether AI
 | `GEMINI_FALLBACK_MODEL` | Tried if the main model keeps failing                                                         | none                    |
 | `PORT`                  | Port to listen on                                                                             | `8080`                  |
 | `TRUST_PROXY`           | Set to `1` behind a trusted proxy such as Render or Cloud Run, so rate limits use the real IP | `0`                     |
-=======
+| =======                 |
+
 ### Configuration
 
-| Variable | Purpose | Default |
-|---|---|---|
-| `GEMINI_API_KEY` | Gemini key, read on the server only | none, so AI is off |
-| `GEMINI_MODEL` | Main model | `gemini-3.5-flash-lite` |
-| `GEMINI_FALLBACK_MODEL` | Tried if the main model keeps failing | none |
-| `PORT` | Port to listen on | `8080` |
-| `TRUST_PROXY` | Set to `1` behind a trusted proxy such as Render or Cloud Run, so rate limits use the real client IP | `0` |
->>>>>>> d1c799b095c63b15f01e0c3086c35f81ff217e61
+| Variable                | Purpose                                                                                              | Default                 |
+| ----------------------- | ---------------------------------------------------------------------------------------------------- | ----------------------- |
+| `GEMINI_API_KEY`        | Gemini key, read on the server only                                                                  | none, so AI is off      |
+| `GEMINI_MODEL`          | Main model                                                                                           | `gemini-3.5-flash-lite` |
+| `GEMINI_FALLBACK_MODEL` | Tried if the main model keeps failing                                                                | none                    |
+| `PORT`                  | Port to listen on                                                                                    | `8080`                  |
+| `TRUST_PROXY`           | Set to `1` behind a trusted proxy such as Render or Cloud Run, so rate limits use the real client IP | `0`                     |
+
+> > > > > > > d1c799b095c63b15f01e0c3086c35f81ff217e61
 
 ## Deploy
 
 ### Render (used for the live app)
 
 1. Create a **Web Service** from this public repo, branch `main`.
-<<<<<<< HEAD
+   <<<<<<< HEAD
 2. Build command `npm ci --omit=dev`, start command `npm start`, health check path `/healthz`.
 3. Environment variables: `NODE_VERSION=22`, `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_FALLBACK_MODEL` (optional),
    `TRUST_PROXY=1`.
-=======
-2. Build command `npm install`, start command `npm start`, health check path `/healthz`.
-3. Environment variables: `NODE_VERSION=22`, `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_FALLBACK_MODEL` (optional), `TRUST_PROXY=1`.
->>>>>>> d1c799b095c63b15f01e0c3086c35f81ff217e61
+   \=======
+4. Build command `npm install`, start command `npm start`, health check path `/healthz`.
+5. Environment variables: `NODE_VERSION=22`, `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_FALLBACK_MODEL` (optional), `TRUST_PROXY=1`.
+
+> > > > > > > d1c799b095c63b15f01e0c3086c35f81ff217e61
 
 ### Google Cloud Run (alternative)
 
@@ -245,16 +259,16 @@ docs/              Architecture and decision records
   are model-based.
 - Impact figures are rough planning estimates, each with its assumption shown. CO2 factors are rounded per-passenger-km
   values, not measurements.
-=======
+  \=======
 
 ## API
 
-| Route | Purpose |
-|---|---|
-| `GET /healthz` | Liveness and whether AI is enabled |
-| `GET /api/geocode?q=` | City search (Open-Meteo geocoding) |
-| `POST /api/plan` | Profile and location in, plan out (air data, risk, windows, actions, schedule) |
-| `POST /api/chat` | A question in, a grounded answer out |
+| Route                 | Purpose                                                                        |
+| --------------------- | ------------------------------------------------------------------------------ |
+| `GET /healthz`        | Liveness and whether AI is enabled                                             |
+| `GET /api/geocode?q=` | City search (Open-Meteo geocoding)                                             |
+| `POST /api/plan`      | Profile and location in, plan out (air data, risk, windows, actions, schedule) |
+| `POST /api/chat`      | A question in, a grounded answer out                                           |
 
 ## Project structure
 
@@ -287,19 +301,22 @@ test/              Node test runner suites
 
 - The app uses the **US AQI** scale from Open-Meteo, not India's NAQI, so numbers can differ from local apps. Forecasts are model-based.
 - Impact figures are rough planning estimates, each with its assumption shown. CO2 factors are rounded per-passenger-km values, not measurements.
->>>>>>> d1c799b095c63b15f01e0c3086c35f81ff217e61
+
+> > > > > > > d1c799b095c63b15f01e0c3086c35f81ff217e61
+
 - AirWise gives general guidance and is not medical advice.
 - The in-memory cache and rate limiter are per instance. A multi-instance deployment would need a shared store.
 - Gemini availability varies. During demand spikes the app falls back to another model or to the rule-based plan.
 - The interface is English only.
-<<<<<<< HEAD
+  <<<<<<< HEAD
 - Live Open-Meteo and Gemini calls are checked manually, not by the automated tests, which use mocks.
 - Colour contrast and real screen-reader behaviour are not covered by automated tests, because the accessibility scan
   runs in jsdom.
 - There is no static type checking yet (see `docs/DECISIONS.md`).
-=======
+  \=======
 - The Gemini and Open-Meteo integrations are tested against mocks in the automated suite, and checked manually against the live services.
->>>>>>> d1c799b095c63b15f01e0c3086c35f81ff217e61
+
+> > > > > > > d1c799b095c63b15f01e0c3086c35f81ff217e61
 
 ## Repository rules
 
