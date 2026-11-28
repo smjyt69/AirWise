@@ -12,7 +12,9 @@ const planBody = { profile: baseProfile, location: { name: 'Delhi', lat: 28.6, l
 
 describe('HTTP hardening', () => {
   let app;
-  before(async () => { app = await startApp(); });
+  before(async () => {
+    app = await startApp();
+  });
   after(() => app.close());
 
   it('sends security headers on API and static responses', async () => {
@@ -42,9 +44,17 @@ describe('HTTP hardening', () => {
   });
 
   it('requires JSON content type and valid JSON', async () => {
-    const wrongType = await fetch(`${app.baseUrl}/api/plan`, { method: 'POST', headers: { 'content-type': 'text/plain' }, body: '{}' });
+    const wrongType = await fetch(`${app.baseUrl}/api/plan`, {
+      method: 'POST',
+      headers: { 'content-type': 'text/plain' },
+      body: '{}',
+    });
     assert.equal(wrongType.status, 415);
-    const badJson = await fetch(`${app.baseUrl}/api/plan`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{nope' });
+    const badJson = await fetch(`${app.baseUrl}/api/plan`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: '{nope',
+    });
     assert.equal(badJson.status, 400);
   });
 
@@ -81,7 +91,9 @@ describe('rate limiting', () => {
   });
 
   it('limits AI endpoints separately and more strictly', async () => {
-    const app = await startApp({ rateLimits: { api: { windowMs: 60_000, max: 100 }, ai: { windowMs: 60_000, max: 1 } } });
+    const app = await startApp({
+      rateLimits: { api: { windowMs: 60_000, max: 100 }, ai: { windowMs: 60_000, max: 1 } },
+    });
     assert.equal((await jsonPost(`${app.baseUrl}/api/plan`, planBody)).status, 200);
     assert.equal((await jsonPost(`${app.baseUrl}/api/plan`, planBody)).status, 429);
     assert.equal((await fetch(`${app.baseUrl}/api/geocode?q=Delhi`)).status, 200);
@@ -92,7 +104,9 @@ describe('rate limiting', () => {
 describe('source hygiene', () => {
   async function sourceFiles(dir) {
     const entries = await readdir(dir, { withFileTypes: true });
-    const nested = await Promise.all(entries.map((e) => (e.isDirectory() ? sourceFiles(path.join(dir, e.name)) : [path.join(dir, e.name)])));
+    const nested = await Promise.all(
+      entries.map((e) => (e.isDirectory() ? sourceFiles(path.join(dir, e.name)) : [path.join(dir, e.name)])),
+    );
     return nested.flat().filter((f) => /\.(js|html|css)$/.test(f));
   }
 

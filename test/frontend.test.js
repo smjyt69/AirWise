@@ -10,7 +10,13 @@ import { startApp } from './helpers.js';
 const publicDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const memoryStorage = (initial = null) => {
   let value = initial;
-  return { getItem: () => value, setItem: (_k, v) => { value = v; }, peek: () => value };
+  return {
+    getItem: () => value,
+    setItem: (_k, v) => {
+      value = v;
+    },
+    peek: () => value,
+  };
 };
 
 describe('tracker', () => {
@@ -22,18 +28,23 @@ describe('tracker', () => {
 
   it('records and removes completed actions immutably', () => {
     const empty = { days: {} };
-    const one = setDone(empty, '2026-11-28', 'mask', pm, true);
+    const one = setDone(empty, '2026-11-28', { id: 'mask', impact: pm }, true);
     assert.deepEqual([...doneOn(one, '2026-11-28')], ['mask']);
     assert.deepEqual(empty, { days: {} });
-    const none = setDone(one, '2026-11-28', 'mask', pm, false);
+    const none = setDone(one, '2026-11-28', { id: 'mask', impact: pm }, false);
     assert.equal(doneOn(none, '2026-11-28').size, 0);
   });
 
   it('summarises the last 7 days only', () => {
     let state = { days: {} };
-    state = setDone(state, '2026-11-28', 'mask', pm, true);
-    state = setDone(state, '2026-11-28', 'ventilation', { pm25ReductionPct: 50, co2SavedKgPerDay: null }, true);
-    state = setDone(state, '2026-11-27', 'commute-swap', co2, true);
+    state = setDone(state, '2026-11-28', { id: 'mask', impact: pm }, true);
+    state = setDone(
+      state,
+      '2026-11-28',
+      { id: 'ventilation', impact: { pm25ReductionPct: 50, co2SavedKgPerDay: null } },
+      true,
+    );
+    state = setDone(state, '2026-11-27', { id: 'commute-swap', impact: co2 }, true);
     state = { days: { ...state.days, '2026-11-10': { mask: { pm: 80, co2: 9 } } } };
     const s = summarise(state, today);
     assert.equal(s.actionsDone, 3);
@@ -44,7 +55,7 @@ describe('tracker', () => {
 
   it('round-trips through storage and survives corrupt data', () => {
     const storage = memoryStorage();
-    const state = setDone({ days: {} }, '2026-11-28', 'mask', pm, true);
+    const state = setDone({ days: {} }, '2026-11-28', { id: 'mask', impact: pm }, true);
     assert.equal(saveState(storage, state), true);
     assert.deepEqual(loadState(storage), state);
     assert.deepEqual(loadState(memoryStorage('{not json')), { days: {} });
@@ -52,14 +63,27 @@ describe('tracker', () => {
   });
 
   it('drops malformed or hostile stored entries', () => {
-    const hostile = JSON.stringify({ days: { '2026-11-28': { 'ok-id': { pm: 10, co2: 'x' }, '<script>': { pm: 1 } }, __proto__: { x: 1 }, nope: { a: 1 } } });
+    const hostile = JSON.stringify({
+      days: {
+        '2026-11-28': { 'ok-id': { pm: 10, co2: 'x' }, '<script>': { pm: 1 } },
+        __proto__: { x: 1 },
+        nope: { a: 1 },
+      },
+    });
     const state = loadState(memoryStorage(hostile));
     assert.deepEqual(Object.keys(state.days), ['2026-11-28']);
     assert.deepEqual(state.days['2026-11-28'], { 'ok-id': { pm: 10, co2: null } });
   });
 
   it('reports failure when storage throws', () => {
-    const broken = { setItem() { throw new Error('quota'); }, getItem() { throw new Error('denied'); } };
+    const broken = {
+      setItem() {
+        throw new Error('quota');
+      },
+      getItem() {
+        throw new Error('denied');
+      },
+    };
     assert.equal(saveState(broken, { days: {} }), false);
     assert.deepEqual(loadState(broken), { days: {} });
   });
@@ -75,7 +99,10 @@ describe('format helpers', () => {
 
 describe('static accessibility checks on index.html', () => {
   let html;
-  const load = async () => { html ??= await readFile(path.join(publicDir, 'index.html'), 'utf8'); return html; };
+  const load = async () => {
+    html ??= await readFile(path.join(publicDir, 'index.html'), 'utf8');
+    return html;
+  };
 
   it('declares language, viewport, title and a main landmark', async () => {
     const h = await load();
@@ -91,14 +118,16 @@ describe('static accessibility checks on index.html', () => {
   });
   it('labels every form control', async () => {
     const h = await load();
-    const controls = [...h.matchAll(/<(input|select)\b[^>]*>/g)].map((m) => m[0]).filter((t) => !/type="(checkbox|radio|hidden)"/.test(t));
+    const controls = [...h.matchAll(/<(input|select)\b[^>]*>/g)]
+      .map((m) => m[0])
+      .filter((t) => !/type="(checkbox|radio|hidden)"/.test(t));
     assert.ok(controls.length >= 7);
     for (const tag of controls) {
       const id = tag.match(/\bid="([^"]+)"/)?.[1];
       assert.ok(id, `control without id: ${tag}`);
       assert.match(h, new RegExp(`<label[^>]*for="${id}"`), `no label for #${id}`);
     }
-    const checkboxes = [...h.matchAll(/<label class="check"><input type="checkbox"[^>]*>[^<]+<\/label>/g)];
+    const checkboxes = [...h.matchAll(/<label class="check"\s*>\s*<input type="checkbox"[^>]*>[^<]+<\/label\s*>/g)];
     assert.equal(checkboxes.length, [...h.matchAll(/type="checkbox"/g)].length);
   });
   it('announces status and errors to assistive technology', async () => {
@@ -132,7 +161,12 @@ describe('static serving', () => {
     assert.match(page.headers.get('content-type'), /text\/html/);
     assert.equal(page.headers.get('content-encoding'), 'gzip');
     assert.match(await page.text(), /<title>AirWise/);
-    for (const [url, type] of [['/js/main.js', /javascript/], ['/css/styles.css', /text\/css/], ['/favicon.svg', /svg/], ['/js/impact.js', /javascript/]]) {
+    for (const [url, type] of [
+      ['/js/main.js', /javascript/],
+      ['/css/styles.css', /text\/css/],
+      ['/favicon.svg', /svg/],
+      ['/js/impact.js', /javascript/],
+    ]) {
       const res = await fetch(`${app.baseUrl}${url}`);
       assert.equal(res.status, 200, url);
       assert.match(res.headers.get('content-type'), type, url);

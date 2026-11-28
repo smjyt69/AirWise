@@ -9,7 +9,7 @@ import {
 } from '../config/constants.js';
 
 const HOUSEHOLD_KEYS = ['children', 'elderly', 'respiratory', 'pregnant'];
-const CONTROL_AND_MARKUP = /[\u0000-\u001f\u007f<>]/g;
+const CONTROL_AND_MARKUP = /[\p{Cc}<>]/gu; // control characters and angle brackets
 
 /**
  * Remove control characters and angle brackets, collapse whitespace, trim, truncate.

@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { combineReductions, sumCo2 } from '../public/js/impact.js';
-import { cleanText, validateCityQuery, validateLocation, validateProfile, validateQuestion } from '../src/validators/profile.js';
+import {
+  cleanText,
+  validateCityQuery,
+  validateLocation,
+  validateProfile,
+  validateQuestion,
+} from '../src/validators/profile.js';
 import { baseProfile } from './fixtures.js';
 
 describe('validateProfile', () => {
@@ -13,11 +19,17 @@ describe('validateProfile', () => {
     assert.equal('extra' in r.value, false);
   });
   it('defaults the commute distance', () => {
-    const { commuteKm, ...rest } = baseProfile;
+    const rest = { ...baseProfile };
+    delete rest.commuteKm;
     assert.equal(validateProfile(rest).value.commuteKm, 10);
   });
   it('rejects values outside the allowlists', () => {
-    for (const patch of [{ commute: 'teleport' }, { homeType: 'castle' }, { cookingFuel: 'coal' }, { budget: 'infinite' }]) {
+    for (const patch of [
+      { commute: 'teleport' },
+      { homeType: 'castle' },
+      { cookingFuel: 'coal' },
+      { budget: 'infinite' },
+    ]) {
       const r = validateProfile({ ...baseProfile, ...patch });
       assert.equal(r.ok, false, JSON.stringify(patch));
     }

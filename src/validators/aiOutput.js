@@ -6,6 +6,40 @@ import { cleanText } from './profile.js';
  * limit length and drop anything that does not match the engine's own facts.
  */
 
+const asArray = (value) => (Array.isArray(value) ? value : []);
+
+/** Keep only a valid, not-yet-seen period with at least one usable tip. */
+function cleanSlot(slot, seen) {
+  if (!PERIODS.includes(slot?.period) || seen.has(slot.period) || !Array.isArray(slot.tips)) return null;
+  const tips = slot.tips
+    .map((tip) => cleanText(tip, LIMITS.aiTextChars))
+    .filter(Boolean)
+    .slice(0, LIMITS.aiTipsPerPeriod);
+  return tips.length ? { period: slot.period, tips } : null;
+}
+
+function cleanSchedule(rawSchedule) {
+  const seen = new Set();
+  const schedule = [];
+  for (const slot of asArray(rawSchedule)) {
+    const clean = cleanSlot(slot, seen);
+    if (!clean) continue;
+    seen.add(clean.period);
+    schedule.push(clean);
+  }
+  return schedule;
+}
+
+/** Keep explanations only for action ids the engine actually produced. */
+function cleanExplanations(rawExplanations, knownActionIds) {
+  const explanations = new Map();
+  for (const item of asArray(rawExplanations)) {
+    const why = cleanText(item?.why, LIMITS.aiTextChars);
+    if (knownActionIds.has(item?.actionId) && why) explanations.set(item.actionId, why);
+  }
+  return explanations;
+}
+
 /**
  * @param {unknown} raw parsed JSON from the model
  * @param {Set<string>} knownActionIds ids the engine actually produced
@@ -15,28 +49,9 @@ export function validateAiPlan(raw, knownActionIds) {
   if (raw === null || typeof raw !== 'object') throw new Error('plan is not an object');
   const headline = cleanText(raw.headline, LIMITS.aiHeadlineChars);
   if (!headline) throw new Error('plan has no headline');
-
-  const schedule = [];
-  const seen = new Set();
-  for (const slot of Array.isArray(raw.schedule) ? raw.schedule : []) {
-    if (!PERIODS.includes(slot?.period) || seen.has(slot.period) || !Array.isArray(slot.tips)) continue;
-    const tips = slot.tips
-      .map((tip) => cleanText(tip, LIMITS.aiTextChars))
-      .filter(Boolean)
-      .slice(0, LIMITS.aiTipsPerPeriod);
-    if (tips.length) {
-      seen.add(slot.period);
-      schedule.push({ period: slot.period, tips });
-    }
-  }
+  const schedule = cleanSchedule(raw.schedule);
   if (!schedule.length) throw new Error('plan has no schedule');
-
-  const explanations = new Map();
-  for (const item of Array.isArray(raw.explanations) ? raw.explanations : []) {
-    const why = cleanText(item?.why, LIMITS.aiTextChars);
-    if (knownActionIds.has(item?.actionId) && why) explanations.set(item.actionId, why);
-  }
-  return { headline, schedule, explanations };
+  return { headline, schedule, explanations: cleanExplanations(raw.explanations, knownActionIds) };
 }
 
 /**

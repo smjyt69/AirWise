@@ -17,7 +17,10 @@ const roundCoord = (n) => Number(n.toFixed(COORD_DECIMALS));
 async function getJson(fetchImpl, url, timeoutMs) {
   let response;
   try {
-    response = await fetchImpl(url, { signal: AbortSignal.timeout(timeoutMs), headers: { accept: 'application/json' } });
+    response = await fetchImpl(url, {
+      signal: AbortSignal.timeout(timeoutMs),
+      headers: { accept: 'application/json' },
+    });
   } catch {
     throw new HttpError(502, 'air_unavailable', 'The air quality service is not reachable right now.');
   }
@@ -27,6 +30,21 @@ async function getJson(fetchImpl, url, timeoutMs) {
   } catch {
     throw new HttpError(502, 'air_unavailable', 'The air quality service sent an unreadable reply.');
   }
+}
+
+/** Slice the hourly series so it starts at the current hour and covers the forecast window. */
+function forecastFrom(hourly, currentTime) {
+  const times = hourly?.time ?? [];
+  const aqis = hourly?.us_aqi ?? [];
+  const pm25s = hourly?.pm2_5 ?? [];
+  const nowHour = `${String(currentTime).slice(0, 13)}:00`;
+  const start = Math.max(
+    0,
+    times.findIndex((t) => t >= nowHour),
+  );
+  return times
+    .slice(start, start + FORECAST_HOURS)
+    .map((time, i) => ({ time, aqi: num(aqis[start + i]), pm25: num(pm25s[start + i]) }));
 }
 
 /**
@@ -39,14 +57,7 @@ export function normaliseAir(raw) {
   if (!current || !Number.isFinite(current.us_aqi)) {
     throw new HttpError(502, 'air_no_data', 'No air quality data is available for this location yet.');
   }
-  const times = raw.hourly?.time ?? [];
-  const aqis = raw.hourly?.us_aqi ?? [];
-  const pm25s = raw.hourly?.pm2_5 ?? [];
-  const nowHour = `${String(current.time).slice(0, 13)}:00`;
-  const start = Math.max(0, times.findIndex((t) => t >= nowHour));
-  const hourly = times
-    .slice(start, start + FORECAST_HOURS)
-    .map((time, i) => ({ time, aqi: num(aqis[start + i]), pm25: num(pm25s[start + i]) }));
+  const hourly = forecastFrom(raw.hourly, current.time);
   return {
     timezone: raw.timezone ?? 'auto',
     current: {

@@ -1,147 +1,182 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="AirWise turns today's smog data into a simple daily plan for families: when to go out, how to protect the home, and what each choice is worth.">
-  <title>AirWise - smog-smart daily plans for families</title>
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/css/styles.css">
-  <script type="module" src="/js/main.js"></script>
-</head>
-<body>
-  <a class="skip-link" href="#main">Skip to main content</a>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="AirWise turns today's smog data into a simple daily plan for families: when to go out, how to protect the home, and what each choice is worth."
+    />
+    <title>AirWise - smog-smart daily plans for families</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/css/styles.css" />
+    <script type="module" src="/js/main.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
 
-  <header class="site-header">
-    <h1>AirWise</h1>
-    <p>Smog-smart daily plans for families in Indian cities. Live air data, clear reasons, and what each choice is worth.</p>
-  </header>
+    <header class="site-header">
+      <h1>AirWise</h1>
+      <p>
+        Smog-smart daily plans for families in Indian cities. Live air data, clear reasons, and what each choice is
+        worth.
+      </p>
+    </header>
 
-  <main id="main" tabindex="-1">
-    <div id="status" class="status" role="status" aria-live="polite"></div>
+    <main id="main" tabindex="-1">
+      <div id="status" class="status" role="status" aria-live="polite"></div>
 
-    <section class="card" aria-labelledby="setup-h">
-      <h2 id="setup-h">1. Where do you live?</h2>
-      <form id="city-form" role="search" novalidate>
-        <div class="field">
-          <label for="city">City or area</label>
-          <input id="city" name="city" type="search" autocomplete="off" maxlength="60" placeholder="For example Delhi, Bengaluru, Mumbai" aria-describedby="location-status">
-        </div>
-        <div class="row">
-          <button type="submit" id="find-city">Find city</button>
-          <button type="button" id="geo-btn" class="secondary">Use my location</button>
-        </div>
-        <fieldset id="city-choices" hidden>
-          <legend>Choose your city</legend>
-        </fieldset>
-        <p id="location-status" class="hint">No city chosen yet.</p>
-      </form>
-    </section>
-
-    <section class="card" aria-labelledby="household-h">
-      <h2 id="household-h">2. Tell us about your household</h2>
-      <form id="profile-form" novalidate>
-        <fieldset>
-          <legend>Who lives with you?</legend>
-          <label class="check"><input type="checkbox" name="children"> Children</label>
-          <label class="check"><input type="checkbox" name="elderly"> Older adults (60+)</label>
-          <label class="check"><input type="checkbox" name="respiratory"> Someone with asthma or a lung or heart condition</label>
-          <label class="check"><input type="checkbox" name="pregnant"> Someone who is pregnant</label>
-        </fieldset>
-
-        <div class="grid">
+      <section class="card" aria-labelledby="setup-h">
+        <h2 id="setup-h">1. Where do you live?</h2>
+        <form id="city-form" role="search" novalidate>
           <div class="field">
-            <label for="commute">Main way you travel</label>
-            <select id="commute" name="commute">
-              <option value="metro">Metro</option>
-              <option value="bus">Bus</option>
-              <option value="car">Car</option>
-              <option value="two-wheeler">Two-wheeler</option>
-              <option value="cycle">Cycle</option>
-              <option value="walk">Walk</option>
-              <option value="wfh">Work or study from home</option>
-            </select>
+            <label for="city">City or area</label>
+            <input
+              id="city"
+              name="city"
+              type="search"
+              autocomplete="off"
+              maxlength="60"
+              placeholder="For example Delhi, Bengaluru, Mumbai"
+              aria-describedby="location-status"
+            />
           </div>
-          <div class="field">
-            <label for="commuteKm">Distance each way (km)</label>
-            <input id="commuteKm" name="commuteKm" type="number" min="0" max="100" step="0.5" value="10" inputmode="decimal">
+          <div class="row">
+            <button type="submit" id="find-city">Find city</button>
+            <button type="button" id="geo-btn" class="secondary">Use my location</button>
           </div>
-          <div class="field">
-            <label for="homeType">Home type</label>
-            <select id="homeType" name="homeType">
-              <option value="apartment">Apartment</option>
-              <option value="independent">Independent house</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="cookingFuel">Cooking fuel</label>
-            <select id="cookingFuel" name="cookingFuel">
-              <option value="lpg">LPG cylinder</option>
-              <option value="png">Piped gas</option>
-              <option value="induction">Induction</option>
-              <option value="biomass">Wood or dung cakes</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="budget">Budget for air-cleaning</label>
-            <select id="budget" name="budget">
-              <option value="low">Low</option>
-              <option value="medium" selected>Medium</option>
-              <option value="high">High</option>
-            </select>
-          </div>
-        </div>
-        <label class="check"><input type="checkbox" name="hasPurifier"> We already own an air purifier</label>
-
-        <p id="form-error" class="error" role="alert"></p>
-        <button type="submit" id="submit-btn">Get my plan</button>
-      </form>
-    </section>
-
-    <section id="results" class="results" tabindex="-1" aria-labelledby="results-h" hidden>
-      <h2 id="results-h">Your plan for today</h2>
-
-      <div id="air-card" class="card air-card" aria-labelledby="air-h"></div>
-
-      <section class="card" aria-labelledby="chart-h">
-        <h3 id="chart-h">Next 24 hours</h3>
-        <div id="chart-box"></div>
-      </section>
-
-      <section class="card" aria-labelledby="plan-h">
-        <h3 id="plan-h">Daily plan</h3>
-        <div id="plan-box"></div>
-      </section>
-
-      <section class="card" aria-labelledby="actions-h">
-        <h3 id="actions-h">Actions, reasons and impact</h3>
-        <p class="hint">Tick what you did today. Numbers are estimates, and each one shows its assumption.</p>
-        <ol id="actions-list" class="actions"></ol>
-      </section>
-
-      <section class="card" aria-labelledby="tracker-h">
-        <h3 id="tracker-h">Your week</h3>
-        <div id="tracker-box"></div>
-      </section>
-
-      <section class="card" aria-labelledby="chat-h">
-        <h3 id="chat-h">Ask AirWise</h3>
-        <form id="chat-form" novalidate>
-          <div class="field">
-            <label for="chat-q">Ask a question about today's air</label>
-            <input id="chat-q" name="q" type="text" maxlength="300" autocomplete="off" placeholder="Can my kids play cricket this evening?">
-          </div>
-          <button type="submit" id="chat-btn">Ask</button>
+          <fieldset id="city-choices" hidden>
+            <legend>Choose your city</legend>
+          </fieldset>
+          <p id="location-status" class="hint">No city chosen yet.</p>
         </form>
-        <div id="chat-log" class="chat-log" role="log" aria-live="polite" aria-label="Conversation"></div>
       </section>
 
-      <p id="disclaimer" class="hint"></p>
-    </section>
-  </main>
+      <section class="card" aria-labelledby="household-h">
+        <h2 id="household-h">2. Tell us about your household</h2>
+        <form id="profile-form" novalidate>
+          <fieldset>
+            <legend>Who lives with you?</legend>
+            <label class="check"><input type="checkbox" name="children" /> Children</label>
+            <label class="check"><input type="checkbox" name="elderly" /> Older adults (60+)</label>
+            <label class="check"
+              ><input type="checkbox" name="respiratory" /> Someone with asthma or a lung or heart condition</label
+            >
+            <label class="check"><input type="checkbox" name="pregnant" /> Someone who is pregnant</label>
+          </fieldset>
 
-  <footer class="site-footer">
-    <p>Air data: Open-Meteo (US AQI). Wording and chat: Google Gemini. AirWise gives general guidance, not medical advice. In an emergency call 112.</p>
-  </footer>
-</body>
+          <div class="grid">
+            <div class="field">
+              <label for="commute">Main way you travel</label>
+              <select id="commute" name="commute">
+                <option value="metro">Metro</option>
+                <option value="bus">Bus</option>
+                <option value="car">Car</option>
+                <option value="two-wheeler">Two-wheeler</option>
+                <option value="cycle">Cycle</option>
+                <option value="walk">Walk</option>
+                <option value="wfh">Work or study from home</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="commuteKm">Distance each way (km)</label>
+              <input
+                id="commuteKm"
+                name="commuteKm"
+                type="number"
+                min="0"
+                max="100"
+                step="0.5"
+                value="10"
+                inputmode="decimal"
+              />
+            </div>
+            <div class="field">
+              <label for="homeType">Home type</label>
+              <select id="homeType" name="homeType">
+                <option value="apartment">Apartment</option>
+                <option value="independent">Independent house</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="cookingFuel">Cooking fuel</label>
+              <select id="cookingFuel" name="cookingFuel">
+                <option value="lpg">LPG cylinder</option>
+                <option value="png">Piped gas</option>
+                <option value="induction">Induction</option>
+                <option value="biomass">Wood or dung cakes</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="budget">Budget for air-cleaning</label>
+              <select id="budget" name="budget">
+                <option value="low">Low</option>
+                <option value="medium" selected>Medium</option>
+                <option value="high">High</option>
+              </select>
+            </div>
+          </div>
+          <label class="check"><input type="checkbox" name="hasPurifier" /> We already own an air purifier</label>
+
+          <p id="form-error" class="error" role="alert"></p>
+          <button type="submit" id="submit-btn">Get my plan</button>
+        </form>
+      </section>
+
+      <section id="results" class="results" tabindex="-1" aria-labelledby="results-h" hidden>
+        <h2 id="results-h">Your plan for today</h2>
+
+        <div id="air-card" class="card air-card" aria-labelledby="air-h"></div>
+
+        <section class="card" aria-labelledby="chart-h">
+          <h3 id="chart-h">Next 24 hours</h3>
+          <div id="chart-box"></div>
+        </section>
+
+        <section class="card" aria-labelledby="plan-h">
+          <h3 id="plan-h">Daily plan</h3>
+          <div id="plan-box"></div>
+        </section>
+
+        <section class="card" aria-labelledby="actions-h">
+          <h3 id="actions-h">Actions, reasons and impact</h3>
+          <p class="hint">Tick what you did today. Numbers are estimates, and each one shows its assumption.</p>
+          <ol id="actions-list" class="actions"></ol>
+        </section>
+
+        <section class="card" aria-labelledby="tracker-h">
+          <h3 id="tracker-h">Your week</h3>
+          <div id="tracker-box"></div>
+        </section>
+
+        <section class="card" aria-labelledby="chat-h">
+          <h3 id="chat-h">Ask AirWise</h3>
+          <form id="chat-form" novalidate>
+            <div class="field">
+              <label for="chat-q">Ask a question about today's air</label>
+              <input
+                id="chat-q"
+                name="q"
+                type="text"
+                maxlength="300"
+                autocomplete="off"
+                placeholder="Can my kids play cricket this evening?"
+              />
+            </div>
+            <button type="submit" id="chat-btn">Ask</button>
+          </form>
+          <div id="chat-log" class="chat-log" role="log" aria-live="polite" aria-label="Conversation"></div>
+        </section>
+
+        <p id="disclaimer" class="hint"></p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>
+        Air data: Open-Meteo (US AQI). Wording and chat: Google Gemini. AirWise gives general guidance, not medical
+        advice. In an emergency call 112.
+      </p>
+    </footer>
+  </body>
 </html>

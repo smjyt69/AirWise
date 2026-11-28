@@ -24,6 +24,16 @@ export function dateKey(date = new Date()) {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
+/** Keep only well-formed entries of one day, or null if the day is not an object. */
+function cleanDay(actions) {
+  if (typeof actions !== 'object' || actions === null) return null;
+  const day = {};
+  for (const [id, value] of Object.entries(actions)) {
+    if (ACTION_ID.test(id)) day[id] = { pm: finiteOrNull(value?.pm), co2: finiteOrNull(value?.co2) };
+  }
+  return day;
+}
+
 /**
  * Rebuild state from stored JSON, keeping only well-formed entries.
  * @param {Storage|{getItem:Function}} storage
@@ -33,11 +43,8 @@ export function loadState(storage) {
     const parsed = JSON.parse(storage.getItem(STORAGE_KEY));
     const state = emptyState();
     for (const [day, actions] of Object.entries(parsed?.days ?? {})) {
-      if (!DAY_KEY.test(day) || typeof actions !== 'object' || actions === null) continue;
-      state.days[day] = {};
-      for (const [id, value] of Object.entries(actions)) {
-        if (ACTION_ID.test(id)) state.days[day][id] = { pm: finiteOrNull(value?.pm), co2: finiteOrNull(value?.co2) };
-      }
+      const clean = DAY_KEY.test(day) ? cleanDay(actions) : null;
+      if (clean) state.days[day] = clean;
     }
     return state;
   } catch {
@@ -63,15 +70,20 @@ export function saveState(storage, state) {
  * Mark an action done (or not) for a day. Returns a new state.
  * @param {{days:object}} state
  * @param {string} day YYYY-MM-DD
- * @param {string} actionId
- * @param {{pm25ReductionPct:number|null, co2SavedKgPerDay:number|null}} impact
+ * @param {{id:string, impact:{pm25ReductionPct:number|null, co2SavedKgPerDay:number|null}}} action
  * @param {boolean} done
  */
-export function setDone(state, day, actionId, impact, done) {
+export function setDone(state, day, action, done) {
   const days = { ...state.days };
   const today = { ...(days[day] ?? {}) };
-  if (done) today[actionId] = { pm: finiteOrNull(impact.pm25ReductionPct), co2: finiteOrNull(impact.co2SavedKgPerDay) };
-  else delete today[actionId];
+  if (done) {
+    today[action.id] = {
+      pm: finiteOrNull(action.impact.pm25ReductionPct),
+      co2: finiteOrNull(action.impact.co2SavedKgPerDay),
+    };
+  } else {
+    delete today[action.id];
+  }
   if (Object.keys(today).length) days[day] = today;
   else delete days[day];
 

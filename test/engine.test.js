@@ -10,15 +10,27 @@ import { makeAir, makeHourly, makeProfile } from './fixtures.js';
 
 describe('getBand', () => {
   const cases = [
-    [0, 'good'], [50, 'good'], [51, 'moderate'], [100, 'moderate'], [101, 'usg'],
-    [150, 'usg'], [151, 'unhealthy'], [200, 'unhealthy'], [201, 'very-unhealthy'],
-    [300, 'very-unhealthy'], [301, 'hazardous'], [999, 'hazardous'],
+    [0, 'good'],
+    [50, 'good'],
+    [51, 'moderate'],
+    [100, 'moderate'],
+    [101, 'usg'],
+    [150, 'usg'],
+    [151, 'unhealthy'],
+    [200, 'unhealthy'],
+    [201, 'very-unhealthy'],
+    [300, 'very-unhealthy'],
+    [301, 'hazardous'],
+    [999, 'hazardous'],
   ];
   for (const [aqi, id] of cases) {
     it(`maps AQI ${aqi} to ${id}`, () => assert.equal(getBand(aqi).id, id));
   }
   it('covers every band level once', () => {
-    assert.deepEqual(AQI_BANDS.map((b) => b.level), [0, 1, 2, 3, 4, 5]);
+    assert.deepEqual(
+      AQI_BANDS.map((b) => b.level),
+      [0, 1, 2, 3, 4, 5],
+    );
   });
   it('rejects invalid values', () => {
     for (const bad of [-1, NaN, Infinity, undefined, null]) {
@@ -106,10 +118,14 @@ describe('buildActions by persona', () => {
     for (const id of ['mask', 'ventilation', 'diy-purifier']) assert.ok(list.includes(id), id);
   });
   it('adds family actions only for the matching household members', () => {
-    const family = ids(makeProfile({ household: { children: true, elderly: true, respiratory: true, pregnant: true } }));
-    for (const id of ['kids-play', 'elderly-care', 'respiratory-plan', 'pregnancy-care']) assert.ok(family.includes(id), id);
+    const family = ids(
+      makeProfile({ household: { children: true, elderly: true, respiratory: true, pregnant: true } }),
+    );
+    for (const id of ['kids-play', 'elderly-care', 'respiratory-plan', 'pregnancy-care'])
+      assert.ok(family.includes(id), id);
     const adult = ids(makeProfile());
-    for (const id of ['kids-play', 'elderly-care', 'respiratory-plan', 'pregnancy-care']) assert.ok(!adult.includes(id), id);
+    for (const id of ['kids-play', 'elderly-care', 'respiratory-plan', 'pregnancy-care'])
+      assert.ok(!adult.includes(id), id);
   });
   it('picks a purifier action by budget and ownership', () => {
     assert.ok(ids(makeProfile({ hasPurifier: true })).includes('use-purifier'));
@@ -128,7 +144,11 @@ describe('buildActions by persona', () => {
       assert.ok(list.includes('commute-swap'), commute);
     }
     const everything = buildPlan({
-      profile: makeProfile({ household: { children: true, elderly: true, respiratory: true, pregnant: true }, cookingFuel: 'biomass', commute: 'car' }),
+      profile: makeProfile({
+        household: { children: true, elderly: true, respiratory: true, pregnant: true },
+        cookingFuel: 'biomass',
+        commute: 'car',
+      }),
       air: makeAir(250),
     });
     assert.ok(everything.actions.length <= MAX_ACTIONS);
@@ -140,7 +160,8 @@ describe('buildActions by persona', () => {
   it('gives every action the fields the UI needs', () => {
     const { actions } = buildPlan({ profile: makeProfile({ household: { children: true } }), air: makeAir(180) });
     for (const a of actions) {
-      for (const key of ['id', 'category', 'title', 'detail', 'why', 'priority', 'periods', 'impact']) assert.ok(a[key] !== undefined, `${a.id}.${key}`);
+      for (const key of ['id', 'category', 'title', 'detail', 'why', 'priority', 'periods', 'impact'])
+        assert.ok(a[key] !== undefined, `${a.id}.${key}`);
       assert.ok(a.impact.assumption.length > 0);
     }
   });
@@ -148,13 +169,20 @@ describe('buildActions by persona', () => {
 
 describe('impact estimates', () => {
   it('computes CO2 saved from commute distance and mode', () => {
-    const car = buildPlan({ profile: makeProfile({ commute: 'car', commuteKm: 10 }), air: makeAir(180) }).actions.find((a) => a.id === 'commute-swap');
+    const car = buildPlan({ profile: makeProfile({ commute: 'car', commuteKm: 10 }), air: makeAir(180) }).actions.find(
+      (a) => a.id === 'commute-swap',
+    );
     assert.equal(car.impact.co2SavedKgPerDay, 2.8); // (0.17 - 0.03) * 20 km
-    const bike = buildPlan({ profile: makeProfile({ commute: 'two-wheeler', commuteKm: 10 }), air: makeAir(180) }).actions.find((a) => a.id === 'commute-swap');
+    const bike = buildPlan({
+      profile: makeProfile({ commute: 'two-wheeler', commuteKm: 10 }),
+      air: makeAir(180),
+    }).actions.find((a) => a.id === 'commute-swap');
     assert.equal(bike.impact.co2SavedKgPerDay, 0.8); // (0.07 - 0.03) * 20 km
   });
   it('scales CO2 with distance and gives zero for zero km', () => {
-    const zero = buildPlan({ profile: makeProfile({ commute: 'car', commuteKm: 0 }), air: makeAir(180) }).actions.find((a) => a.id === 'commute-swap');
+    const zero = buildPlan({ profile: makeProfile({ commute: 'car', commuteKm: 0 }), air: makeAir(180) }).actions.find(
+      (a) => a.id === 'commute-swap',
+    );
     assert.equal(zero.impact.co2SavedKgPerDay, 0);
   });
   it('bases the timing benefit on the forecast, not on a fixed number', () => {
@@ -172,7 +200,14 @@ describe('buildActions guard', () => {
   it('works without forecast windows', () => {
     const windows = { best: null, worst: null, dayAvg: null };
     const risk = assessRisk(180, makeProfile());
-    const actions = buildActions({ profile: makeProfile(), aqi: 180, pm25: 90, band: risk.band, effectiveLevel: risk.effectiveLevel, windows });
+    const actions = buildActions({
+      profile: makeProfile(),
+      aqi: 180,
+      pm25: 90,
+      band: risk.band,
+      effectiveLevel: risk.effectiveLevel,
+      windows,
+    });
     assert.ok(actions.length > 0);
     assert.ok(!actions.some((a) => a.id === 'shift-outdoor'));
   });

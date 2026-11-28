@@ -49,7 +49,9 @@ export function assessRisk(aqi, profile) {
   const vulnerabilities = getVulnerabilities(profile.household);
   const effectiveLevel = Math.min(MAX_LEVEL, band.level + sensitivityBump(band.level, profile.household));
   const risk = RISK_LABELS[effectiveLevel];
-  const who = vulnerabilities.length ? ` Your household includes ${vulnerabilities.join(', ')}, so we plan for a higher risk.` : '';
+  const who = vulnerabilities.length
+    ? ` Your household includes ${vulnerabilities.join(', ')}, so we plan for a higher risk.`
+    : '';
   return {
     aqi,
     band,

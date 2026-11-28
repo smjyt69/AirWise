@@ -35,7 +35,10 @@ export function createRateLimiter({ windowMs, max, now = Date.now }) {
  */
 export function clientKey(req, trustProxy) {
   if (trustProxy) {
-    const forwarded = String(req.headers['x-forwarded-for'] ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+    const forwarded = String(req.headers['x-forwarded-for'] ?? '')
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
     if (forwarded.length) return forwarded[forwarded.length - 1];
   }
   return req.socket.remoteAddress ?? 'unknown';
