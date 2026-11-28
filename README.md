@@ -10,11 +10,11 @@ AirWise is a GenAI-assisted Urban Air Quality Assistant (PromptWars Challenge 06
 
 The key design choice is a split between facts and wording:
 
-| Layer | Who does it | Why |
-|---|---|---|
-| AQI, pollutants, hourly forecast | Open-Meteo (fetched by the server, never trusted from the client) | Real data, no API key |
-| Risk level, ranked actions, impact numbers | **Deterministic rule engine** (`src/engine`) | Testable, no hallucinated numbers |
-| Personal day plan, plain-language reasons, chat answers | **Google Gemini** (`src/services/gemini.js`) | Natural, personalised wording |
+| Layer                                                   | Who does it                                                       | Why                               |
+| ------------------------------------------------------- | ----------------------------------------------------------------- | --------------------------------- |
+| AQI, pollutants, hourly forecast                        | Open-Meteo (fetched by the server, never trusted from the client) | Real data, no API key             |
+| Risk level, ranked actions, impact numbers              | **Deterministic rule engine** (`src/engine`)                      | Testable, no hallucinated numbers |
+| Personal day plan, plain-language reasons, chat answers | **Google Gemini** (`src/services/gemini.js`)                      | Natural, personalised wording     |
 
 Gemini only rewrites and explains what the engine produced. Its output is schema-checked, stripped of markup, and matched against known action ids. If Gemini or its key is missing, the rule-based plan still renders with a notice.
 
@@ -44,7 +44,7 @@ flowchart LR
 
 ## Gen AI services used, and where
 
-- **Google Gemini API** (model from `GEMINI_MODEL`, default `gemini-3.8-flash-lite`), called from the server over REST with a JSON response schema:
+- **Google Gemini API** (model from `GEMINI_MODEL`, default `gemini-3.5-flash-lite`), called from the server over REST with a JSON response schema:
   1. personalised daily schedule and headline,
   2. plain-language explanation of each action and its impact,
   3. grounded follow-up chat.
