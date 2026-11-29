@@ -11,7 +11,7 @@ const roundCoord = (n) => Number(n.toFixed(COORD_DECIMALS));
 
 /**
  * @param {typeof fetch} fetchImpl
- * @param {string} url
+ * @param {string|URL} url
  * @param {number} timeoutMs
  */
 async function getJson(fetchImpl, url, timeoutMs) {
@@ -50,7 +50,8 @@ function forecastFrom(hourly, currentTime) {
 /**
  * Turn the raw Open-Meteo reply into the small shape the engine uses.
  * Exported for testing.
- * @param {object} raw
+ * @param {any} raw Open-Meteo's air-quality reply
+ * @returns {import('../types.js').Air}
  */
 export function normaliseAir(raw) {
   const current = raw?.current;

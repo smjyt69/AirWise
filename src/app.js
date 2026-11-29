@@ -38,7 +38,7 @@ function rejectUnknownApi(routes, pathname) {
 /**
  * Create the HTTP server (not yet listening). Dependencies are injectable for tests.
  * @param {object} [options]
- * @param {{air?:object, ai?:object}} [options.services]
+ * @param {{air?:import('./types.js').AirService, ai?:import('./types.js').AiService}} [options.services]
  * @param {{api:{windowMs:number,max:number}, ai:{windowMs:number,max:number}}} [options.rateLimits]
  * @param {string} [options.publicDir]
  * @param {boolean} [options.trustProxy]

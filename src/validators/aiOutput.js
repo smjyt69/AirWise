@@ -41,9 +41,9 @@ function cleanExplanations(rawExplanations, knownActionIds) {
 }
 
 /**
- * @param {unknown} raw parsed JSON from the model
+ * @param {{headline?:unknown, schedule?:unknown, explanations?:unknown}|null|undefined} raw parsed JSON from the model
  * @param {Set<string>} knownActionIds ids the engine actually produced
- * @returns {{headline:string, schedule:Array<{period:string, tips:string[]}>, explanations:Map<string,string>}}
+ * @returns {import('../types.js').AiPlan}
  */
 export function validateAiPlan(raw, knownActionIds) {
   if (raw === null || typeof raw !== 'object') throw new Error('plan is not an object');
@@ -55,7 +55,7 @@ export function validateAiPlan(raw, knownActionIds) {
 }
 
 /**
- * @param {unknown} raw parsed JSON from the model
+ * @param {{answer?:unknown}|null|undefined} raw parsed JSON from the model
  * @returns {string}
  */
 export function validateAiAnswer(raw) {

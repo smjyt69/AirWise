@@ -27,7 +27,7 @@ const BUILDERS = [
 
 /**
  * Build the ranked action list for a household and the current air.
- * @param {{profile:object, aqi:number, pm25:number|null, band:object, effectiveLevel:number, windows:object}} ctx
+ * @param {{profile:import('../types.js').Profile, aqi:number, pm25:number|null, band:import('../types.js').Band, effectiveLevel:number, windows:import('../types.js').Windows}} ctx
  * @returns {import('./action-builders/shared.js').Action[]}
  */
 export function buildActions(ctx) {

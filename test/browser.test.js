@@ -80,6 +80,16 @@ describe('browser flow (main.js against the real server)', () => {
     assert.match($('status').textContent, /Marked done/);
   });
 
+  it('shows plan notices as readable text, not as object strings', async () => {
+    const { renderPlan } = await import('../public/js/render.js');
+    const root = dom.window.document.createElement('div');
+    const plan = { source: 'rules', headline: 'Headline', schedule: [{ period: 'morning', tips: ['Wear a mask'] }] };
+    renderPlan(root, { plan, notices: ['The AI service is unavailable right now.'] });
+    assert.match(root.textContent, /The AI service is unavailable right now\./);
+    assert.doesNotMatch(root.textContent, /\[object/);
+    assert.equal(root.querySelectorAll('.notice').length, 1);
+  });
+
   it('answers a follow-up question in the chat log', async () => {
     $('chat-q').value = 'Can my child play outside?';
     submit($('chat-form'));

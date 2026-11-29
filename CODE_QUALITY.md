@@ -32,7 +32,7 @@ From [eslint.config.js](eslint.config.js), run by `npm run lint` with zero warni
 | `no-eval`, `no-implied-eval`, `no-new-func` | enforced                                                                 |
 | `no-warning-comments`                       | no TODO, FIXME, XXX or HACK left in the code                             |
 
-Formatting is checked by `npm run format:check` using [.prettierrc.json](.prettierrc.json) and
+Types are checked by `npm run typecheck` (see below). Formatting is checked by `npm run format:check` using [.prettierrc.json](.prettierrc.json) and
 [.editorconfig](.editorconfig).
 
 ## Conventions enforced by tests
@@ -49,7 +49,15 @@ Formatting is checked by `npm run format:check` using [.prettierrc.json](.pretti
 [.github/workflows/ci.yml](.github/workflows/ci.yml) runs `npm ci` and `npm run check` (lint, format check, tests) on every
 push and pull request, with read-only repository permissions.
 
+## Type checking
+
+The code is plain JavaScript with JSDoc types, and `npm run typecheck` runs the TypeScript compiler over it
+(`checkJs`, see [tsconfig.json](tsconfig.json)). Shared shapes such as `Profile`, `Plan` and `Action` are defined once in
+[src/types.js](src/types.js) and [public/js/types.js](public/js/types.js), so a comment cannot claim a type the code does
+not have. Type checking found a real bug during adoption: a list of notices was passed to `append()` as an array and
+would have been shown as `[object HTMLParagraphElement]`. A test now covers it.
+
 ## Known gaps
 
-- No static type checking. The code carries JSDoc types, but running TypeScript over them reports about 95 issues, so
-  the check is not enabled yet. See [docs/DECISIONS.md](docs/DECISIONS.md).
+- Type checking runs in non-strict mode (`strict: false`), so implicit `any` is still allowed in places such as
+  `FormFields` and the generic element lookup in `public/js/main.js`. Tightening it is future work.

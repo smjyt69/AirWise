@@ -44,6 +44,7 @@ imports and uses no DOM or Node APIs.
 - `src/engine/action-builders/`: one file per theme (`protection`, `lifestyle`, `family`), each building actions with
   an impact estimate and its assumption. `src/engine/actions.js` ranks and trims them.
 - `src/engine/safety.js`: emergency and self-harm wording, handled before any model call.
+- `src/types.js` and `public/js/types.js`: shared type definitions (comments only), checked by `npm run typecheck`.
 - `src/services/gemini.js`: REST calls, retries, optional fallback model. `prompts.js` builds the fenced prompts and
   response schemas. `src/validators/aiOutput.js` checks what comes back.
 - `public/js/main.js` wires the page. `cityPicker.js`, `profileForm.js`, `chart.js`, `render.js` and `tracker.js`

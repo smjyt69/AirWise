@@ -6,8 +6,19 @@ import { appendMessage, renderActions, renderAir, renderPlan, renderTracker } fr
 import { dateKey, doneOn, loadState, saveState, setDone, summarise } from './tracker.js';
 
 const PROFILE_KEY = 'airwise.profile.v1';
-const $ = (id) => document.getElementById(id);
+/** Look up an element by id; the caller's annotation decides its type (HTMLInputElement and so on). */
+/** @type {<T extends HTMLElement = HTMLElement>(id: string) => T} */
+const $ = (id) => /** @type {any} */ (document.getElementById(id));
 
+/**
+ * @type {{
+ *   status: HTMLElement, cityForm: HTMLFormElement, city: HTMLInputElement, choices: HTMLFieldSetElement,
+ *   locationStatus: HTMLElement, profileForm: HTMLFormElement, formError: HTMLElement, submit: HTMLButtonElement,
+ *   results: HTMLElement, resultsHeading: HTMLElement, airCard: HTMLElement, chart: HTMLElement, plan: HTMLElement,
+ *   actions: HTMLElement, tracker: HTMLElement, disclaimer: HTMLElement, chatForm: HTMLFormElement,
+ *   chatInput: HTMLInputElement, chatBtn: HTMLButtonElement, chatLog: HTMLElement,
+ * }}
+ */
 const ui = {
   status: $('status'),
   cityForm: $('city-form'),
@@ -31,7 +42,9 @@ const ui = {
   chatLog: $('chat-log'),
 };
 
+/** @type {import('./types.js').Place|null} */
 let location = null;
+/** @type {{profile:object, location:import('./types.js').Place}|null} */
 let lastRequest = null;
 let trackerState = loadState(window.localStorage);
 
@@ -115,7 +128,7 @@ ui.profileForm.addEventListener('submit', async (event) => {
   const profile = readProfile(ui.profileForm.elements);
   if (!Number.isFinite(profile.commuteKm) || profile.commuteKm < 0 || profile.commuteKm > 100) {
     ui.formError.textContent = 'Distance must be between 0 and 100 km.';
-    ui.profileForm.elements.commuteKm.focus();
+    /** @type {import('./types.js').FormFields} */ (ui.profileForm.elements).commuteKm.focus();
     return;
   }
   ui.submit.disabled = true;

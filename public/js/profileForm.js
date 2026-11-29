@@ -9,7 +9,7 @@ const DEFAULT_COMMUTE_KM = 10;
 const MAX_SAVED_NAME_CHARS = 80;
 
 /**
- * @param {HTMLFormControlsCollection} elements
+ * @param {import('./types.js').FormFields} elements
  * @returns {{household:Record<string,boolean>, commute:string, commuteKm:number, homeType:string, hasPurifier:boolean, cookingFuel:string, budget:string}}
  */
 export function readProfile(elements) {
@@ -26,8 +26,8 @@ export function readProfile(elements) {
 
 /**
  * Fill the form from a previously saved profile. Unknown or missing values are skipped.
- * @param {HTMLFormControlsCollection} elements
- * @param {object} profile
+ * @param {import('./types.js').FormFields} elements
+ * @param {{household?:Record<string,boolean>, commute?:string, commuteKm?:number, homeType?:string, hasPurifier?:boolean, cookingFuel?:string, budget?:string}} profile
  */
 export function applyProfile(elements, profile) {
   for (const key of HOUSEHOLD_KEYS) elements[key].checked = Boolean(profile.household?.[key]);
@@ -39,9 +39,10 @@ export function applyProfile(elements, profile) {
 /**
  * Accept a saved location only if its coordinates are real numbers.
  * @param {{name?:unknown, lat?:unknown, lon?:unknown}|null|undefined} saved
- * @returns {{name:string, lat:number, lon:number}|null}
+ * @returns {import('./types.js').Place|null}
  */
 export function validSavedLocation(saved) {
-  if (!saved || !Number.isFinite(saved.lat) || !Number.isFinite(saved.lon)) return null;
-  return { name: String(saved.name).slice(0, MAX_SAVED_NAME_CHARS), lat: saved.lat, lon: saved.lon };
+  const { name, lat, lon } = saved ?? {};
+  if (typeof lat !== 'number' || !Number.isFinite(lat) || typeof lon !== 'number' || !Number.isFinite(lon)) return null;
+  return { name: String(name).slice(0, MAX_SAVED_NAME_CHARS), lat, lon };
 }

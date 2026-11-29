@@ -30,7 +30,12 @@ export async function sendBody(req, res, { status, body, type, headers = {} }) {
   res.end(req.method === 'HEAD' ? undefined : payload);
 }
 
-/** Send a JSON document that must never be cached. */
+/**
+ * Send a JSON document that must never be cached.
+ * @param {import('node:http').IncomingMessage} req
+ * @param {import('node:http').ServerResponse} res
+ * @param {{status:number, data:unknown, headers?:Record<string, string>}} reply
+ */
 export function sendJson(req, res, { status, data, headers }) {
   const body = Buffer.from(JSON.stringify(data));
   return sendBody(req, res, { status, body, type: JSON_TYPE, headers: { 'cache-control': 'no-store', ...headers } });

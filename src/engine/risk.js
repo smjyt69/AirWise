@@ -42,7 +42,7 @@ function sensitivityBump(bandLevel, household) {
 /**
  * @param {number} aqi
  * @param {{household: Household}} profile
- * @returns {{aqi:number, band:object, effectiveLevel:number, risk:string, vulnerabilities:string[], explanation:string}}
+ * @returns {import('../types.js').Risk}
  */
 export function assessRisk(aqi, profile) {
   const band = getBand(aqi);

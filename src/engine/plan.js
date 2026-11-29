@@ -5,8 +5,8 @@ import { findWindows } from './windows.js';
 
 /**
  * Group action titles by part of the day for the rule-based fallback schedule.
- * @param {Array<{id:string, title:string, periods:string[]}>} actions
- * @returns {Array<{period:string, tips:string[]}>}
+ * @param {import('../types.js').Action[]} actions
+ * @returns {import('../types.js').ScheduleSlot[]}
  */
 export function buildSchedule(actions) {
   return PERIODS.map((period) => ({
@@ -17,8 +17,8 @@ export function buildSchedule(actions) {
 
 /**
  * Deterministic plan: no LLM involved. Gemini only rewrites and explains this.
- * @param {{profile:object, air:{current:object, hourly:Array}}} input
- * @returns {{risk:object, windows:object, actions:Array, schedule:Array, pm25Multiple:number|null}}
+ * @param {{profile:import('../types.js').Profile, air:import('../types.js').Air}} input
+ * @returns {import('../types.js').Plan}
  */
 export function buildPlan({ profile, air }) {
   const { aqi, pm25 } = air.current;

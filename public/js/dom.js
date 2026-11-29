@@ -16,7 +16,7 @@ function applyProp(node, key, value) {
 /**
  * @param {string} tag
  * @param {Record<string, *>} [props] `class`, `text`, `onClick`-style handlers, or attributes
- * @param {...(Node|string|null|undefined|Array)} children
+ * @param {...(Node|string|null|undefined|Array<Node|string|null|undefined>)} children
  * @returns {HTMLElement}
  */
 export function el(tag, props = {}, ...children) {

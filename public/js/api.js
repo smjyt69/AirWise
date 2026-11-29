@@ -29,6 +29,9 @@ async function request(path, options = {}) {
 /** @param {string} query */
 export const searchCities = (query) => request(`/api/geocode?q=${encodeURIComponent(query)}`);
 
-/** @param {object} body */
+/**
+ * @param {string} path
+ * @param {Record<string, unknown>} body
+ */
 export const postJson = (path, body) =>
   request(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });

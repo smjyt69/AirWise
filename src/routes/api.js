@@ -94,7 +94,7 @@ async function answerQuestion({ air, ai, logger }, body) {
 }
 
 /**
- * @param {{air:object, ai:object, cache:import('../services/cache.js').TtlCache, logger:{error:Function}}} deps
+ * @param {{air:import('../types.js').AirService, ai:import('../types.js').AiService, cache:import('../services/cache.js').TtlCache, logger:{error:Function}}} deps
  */
 export function createApiHandlers(deps) {
   const { air, ai } = deps;

@@ -54,7 +54,7 @@ export function loadState(storage) {
 
 /**
  * @param {Storage|{setItem:Function}} storage
- * @param {{days:object}} state
+ * @param {import('./types.js').TrackerState} state
  * @returns {boolean} whether it was saved
  */
 export function saveState(storage, state) {
@@ -68,9 +68,9 @@ export function saveState(storage, state) {
 
 /**
  * Mark an action done (or not) for a day. Returns a new state.
- * @param {{days:object}} state
+ * @param {import('./types.js').TrackerState} state
  * @param {string} day YYYY-MM-DD
- * @param {{id:string, impact:{pm25ReductionPct:number|null, co2SavedKgPerDay:number|null}}} action
+ * @param {import('./types.js').Action} action
  * @param {boolean} done
  */
 export function setDone(state, day, action, done) {
@@ -93,7 +93,7 @@ export function setDone(state, day, action, done) {
 }
 
 /**
- * @param {{days:object}} state
+ * @param {import('./types.js').TrackerState} state
  * @param {string} day
  * @returns {Set<string>} ids done on that day
  */
@@ -105,7 +105,7 @@ export function doneOn(state, day) {
  * Totals over the last 7 days (including `today`).
  * Exposure reduction is the average, over days with at least one action, of the
  * combined estimate for that day; it is a rough guide, not a measurement.
- * @param {{days:object}} state
+ * @param {import('./types.js').TrackerState} state
  * @param {Date} [today]
  */
 export function summarise(state, today = new Date()) {

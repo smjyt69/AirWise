@@ -41,7 +41,9 @@ uses `textContent` and `setAttribute`, so untrusted text can never become markup
 `eslint.config.js` caps file length, function length, complexity, nesting depth and parameter count. When code grew
 past those limits it was split into smaller modules instead of raising the limits.
 
-## Type checking is not enabled
+## JSDoc types checked by the TypeScript compiler
 
-Running TypeScript over the JSDoc reports about 95 issues, mostly loose `object` types and DOM narrowing. Fixing them is
-planned but was not done, to avoid risky edits late in the project, so no type-check command is shipped.
+The code stays plain JavaScript, with no build step, but `npm run typecheck` runs `tsc` with `checkJs` over every source
+file. Loose `object` types were replaced with named shapes in `src/types.js` and `public/js/types.js`. The check runs in
+non-strict mode, because strict mode would force many casts on DOM lookups for little gain at this size. It is part of
+`npm run check` and CI.

@@ -8,7 +8,7 @@ const fmt = (value, unit) => (Number.isFinite(value) ? `${Math.round(value)} ${u
 
 /**
  * @param {HTMLElement} root
- * @param {{location:object, air:object, risk:object}} data
+ * @param {{location:import('./types.js').Place, air:import('./types.js').AirSummary, risk:import('./types.js').Risk}} data
  */
 export function renderAir(root, { location, air, risk }) {
   clear(root);
@@ -42,14 +42,14 @@ function pollutant(name, value) {
 
 /**
  * @param {HTMLElement} root
- * @param {{plan:object, notices:string[]}} data
+ * @param {{plan:import('./types.js').PlanSummary, notices:string[]}} data
  */
 export function renderPlan(root, { plan, notices }) {
   clear(root);
   root.append(
     el('p', { class: 'badge', text: plan.source === 'gemini' ? 'Personalised with Google Gemini' : 'Rule-based plan' }),
     el('p', { text: plan.headline }),
-    notices.map((n) => el('p', { class: 'notice', text: n })),
+    ...notices.map((n) => el('p', { class: 'notice', text: n })),
     el(
       'div',
       { class: 'schedule' },
@@ -69,7 +69,7 @@ export function renderPlan(root, { plan, notices }) {
   );
 }
 
-/** @param {{pm25ReductionPct:number|null, co2SavedKgPerDay:number|null}} impact */
+/** @param {import('./types.js').Impact} impact */
 function impactSummary(impact) {
   const parts = [];
   if (Number.isFinite(impact.pm25ReductionPct)) parts.push(`Estimated ${impact.pm25ReductionPct}% less PM2.5 exposure`);
@@ -80,9 +80,9 @@ function impactSummary(impact) {
 
 /**
  * @param {HTMLElement} root ordered list
- * @param {Array<object>} actions
+ * @param {import('./types.js').Action[]} actions
  * @param {Set<string>} doneToday
- * @param {(action:object, done:boolean) => void} onToggle
+ * @param {(action:import('./types.js').Action, done:boolean) => void} onToggle
  */
 export function renderActions(root, actions, doneToday, onToggle) {
   clear(root);

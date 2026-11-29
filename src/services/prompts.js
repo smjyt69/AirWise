@@ -59,7 +59,7 @@ export const CHAT_RESPONSE_SCHEMA = Object.freeze({
 
 /**
  * Compact, model-safe view of the engine output (no free user text).
- * @param {{profile:object, location:{name:string}, air:object, plan:object}} input
+ * @param {import('../types.js').PlanInput} input
  */
 export function summariseFacts({ profile, location, air, plan }) {
   return {
@@ -81,7 +81,7 @@ export function summariseFacts({ profile, location, air, plan }) {
 }
 
 /**
- * @param {object} facts output of summariseFacts
+ * @param {ReturnType<typeof summariseFacts>} facts
  * @returns {string}
  */
 export function buildPlanPrompt(facts) {
@@ -95,7 +95,7 @@ ${JSON.stringify(facts)}
 
 /**
  * @param {string} question already validated, but cleaned again here as defence in depth
- * @param {object} facts output of summariseFacts
+ * @param {ReturnType<typeof summariseFacts>} facts
  * @returns {string}
  */
 export function buildChatPrompt(question, facts) {

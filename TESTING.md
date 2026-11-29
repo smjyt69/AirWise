@@ -1,7 +1,7 @@
 # Testing
 
 Tests use Node's built-in runner, with no test framework to install. Run them with `npm test`, or `npm run coverage` for a
-coverage report. `npm run check` runs lint, the format check and the tests together.
+coverage report. `npm run check` runs lint, the format check, the type check and the tests together.
 
 ## What is tested
 

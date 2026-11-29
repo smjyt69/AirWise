@@ -102,7 +102,7 @@ export function createGeminiService({
 
     /**
      * Personalised schedule and explanations for the engine's actions.
-     * @param {{profile:object, location:object, air:object, plan:object}} input
+     * @param {import('../types.js').PlanInput} input
      */
     async generatePlan(input) {
       const request = {
@@ -116,7 +116,7 @@ export function createGeminiService({
 
     /**
      * Grounded answer to a follow-up question.
-     * @param {{question:string, profile:object, location:object, air:object, plan:object}} input
+     * @param {import('../types.js').ChatInput} input
      * @returns {Promise<string>}
      */
     async answer(input) {

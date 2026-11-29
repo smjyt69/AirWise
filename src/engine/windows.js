@@ -44,7 +44,7 @@ const isDaytimePair = (p) => p.startHour >= DAYTIME.startHour && p.startHour + D
  * Pick the cleanest daytime window (for outdoor time and airing rooms) and the
  * dirtiest window (to avoid) from the next 24 hourly values.
  * @param {HourPoint[]} hourly
- * @returns {{best:object|null, worst:object|null, dayAvg:number|null}}
+ * @returns {import('../types.js').Windows}
  */
 export function findWindows(hourly) {
   const points = hourly

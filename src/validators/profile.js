@@ -22,6 +22,7 @@ export function cleanText(text, maxChars) {
   return text.replace(CONTROL_AND_MARKUP, ' ').replace(/\s+/g, ' ').trim().slice(0, maxChars);
 }
 
+/** @param {unknown} v @returns {v is Record<string, any>} */
 const isPlainObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
 function pickEnum(value, allowed, field, errors) {
@@ -38,14 +39,14 @@ function pickBoolean(value, field, errors, fallback = false) {
 /**
  * Validate and normalise a household profile. Unknown keys are dropped.
  * @param {unknown} input
- * @returns {{ok:true, value:object}|{ok:false, errors:string[]}}
+ * @returns {import('../types.js').Validated<import('../types.js').Profile>}
  */
 export function validateProfile(input) {
   if (!isPlainObject(input)) return { ok: false, errors: ['profile must be an object'] };
   const errors = [];
   const rawHousehold = isPlainObject(input.household) ? input.household : {};
-  const household = Object.fromEntries(
-    HOUSEHOLD_KEYS.map((key) => [key, pickBoolean(rawHousehold[key], `household.${key}`, errors)]),
+  const household = /** @type {import('../types.js').Household} */ (
+    Object.fromEntries(HOUSEHOLD_KEYS.map((key) => [key, pickBoolean(rawHousehold[key], `household.${key}`, errors)]))
   );
 
   const km = input.commuteKm === undefined ? DEFAULT_COMMUTE_KM : input.commuteKm;
