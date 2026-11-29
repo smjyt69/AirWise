@@ -18,8 +18,8 @@ AirWise keeps work, network calls and bytes low. All numbers below come from the
 
 ## Browser
 
-- No build step and no framework. The whole front end is about 43 KB uncompressed, and the JavaScript is about 27 KB
-  (about 9 KB gzipped).
+- No build step and no framework. The whole front end is about 49 KB uncompressed, and the JavaScript is about 30 KB
+  (about 10 KB gzipped).
 - The chart is a hand-built SVG with no charting library.
 - Static assets are cached for an hour; the HTML is revalidated so updates appear at once.
 - Modules are native ES modules, loaded in parallel by the browser.

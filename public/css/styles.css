@@ -2,8 +2,13 @@
 
 :root {
   color-scheme: light dark;
-  --bg: #f6f8f7;
+  --bg: #f1f6f4;
   --surface: #ffffff;
+  --tint: #e6f3ee;
+  --hero-from: #0b5d4b;
+  --hero-to: #0f6f5c;
+  --hero-text: #ffffff;
+  --shadow: 0 1px 2px rgba(20, 33, 29, 0.06), 0 10px 24px -14px rgba(20, 33, 29, 0.28);
   --text: #14211d;
   --muted: #44524d;
   --border: #b9c7c1;
@@ -14,13 +19,18 @@
   --chart-line: #0b5d4b;
   --chart-grid: #c9d4cf;
   --space: 1rem;
-  --radius: 0.75rem;
+  --radius: 1rem;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #0f1613;
     --surface: #18221e;
+    --tint: #1f302a;
+    --hero-from: #0c2e27;
+    --hero-to: #12483e;
+    --hero-text: #eef4f1;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 24px -14px rgba(0, 0, 0, 0.7);
     --text: #eef4f1;
     --muted: #b6c5be;
     --border: #3b4c45;
@@ -56,23 +66,54 @@ body {
   line-height: 1.55;
 }
 
-.site-header,
 main,
-.site-footer {
+.site-footer,
+.header-inner,
+.chips {
   max-width: 52rem;
   margin: 0 auto;
   padding: 0 var(--space);
 }
+
+/* Header: a full-width band with the logo, tagline and three highlights. */
 .site-header {
-  padding-top: 1.5rem;
+  background: linear-gradient(135deg, var(--hero-from), var(--hero-to));
+  color: var(--hero-text);
+  padding: 1.75rem 0 1.5rem;
+}
+.header-inner {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.logo {
+  flex: none;
+  color: var(--hero-text);
 }
 .site-header h1 {
   margin: 0 0 0.25rem;
-  font-size: 1.9rem;
+  font-size: 2.1rem;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
 }
 .site-header p {
   margin: 0;
-  color: var(--muted);
+  max-width: 38rem;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  list-style: none;
+  margin-top: 1rem;
+}
+.chips li {
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  padding: 0.2rem 0.8rem;
+  font-size: 0.9rem;
+  font-weight: 600;
 }
 main {
   padding-bottom: 2rem;
@@ -81,6 +122,7 @@ main:focus {
   outline: none;
 }
 .site-footer {
+  padding-top: 1rem;
   padding-bottom: 2rem;
   color: var(--muted);
   font-size: 0.9rem;
@@ -103,8 +145,13 @@ h4 {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: var(--space);
-  margin-top: var(--space);
+  padding: 1.25rem;
+  margin-top: 1.25rem;
+  box-shadow: var(--shadow);
+}
+.card > h2,
+.card > h3 {
+  color: var(--accent);
 }
 
 .hint {
@@ -174,11 +221,17 @@ select {
   padding: 0.65rem 0.75rem;
   min-height: 2.75rem;
   width: 100%;
+  transition: border-color 0.15s ease;
+}
+input:hover,
+select:hover {
+  border-color: var(--accent);
 }
 
 fieldset {
   border: 1px solid var(--border);
-  border-radius: 0.5rem;
+  background: var(--bg);
+  border-radius: 0.75rem;
   margin: 0 0 1rem;
   padding: 0.5rem 0.9rem;
 }
@@ -208,11 +261,26 @@ button {
   background: var(--accent);
   color: var(--accent-text);
   cursor: pointer;
+  transition:
+    transform 0.1s ease,
+    filter 0.15s ease,
+    background-color 0.15s ease;
+}
+button:hover:not(:disabled) {
+  filter: brightness(1.12);
+}
+button:active:not(:disabled) {
+  transform: translateY(1px);
 }
 button.secondary {
   background: transparent;
   color: var(--text);
   border-color: var(--border);
+}
+button.secondary:hover:not(:disabled) {
+  background: var(--tint);
+  border-color: var(--accent);
+  filter: none;
 }
 button:disabled {
   opacity: 0.65;
@@ -239,6 +307,7 @@ button:disabled {
 /* AQI card: band is always shown as text and a shape, never colour alone. */
 .air-card {
   border-width: 3px;
+  padding: 1.5rem;
 }
 .aqi-number {
   display: flex;
@@ -248,12 +317,13 @@ button:disabled {
   flex-wrap: wrap;
 }
 .aqi-number strong {
-  font-size: 3rem;
+  font-size: 4rem;
   line-height: 1;
+  letter-spacing: -0.03em;
 }
 .band {
-  font-size: 1.2rem;
-  font-weight: 700;
+  font-size: 1.35rem;
+  font-weight: 800;
   margin: 0.25rem 0;
 }
 .pollutants {
@@ -393,7 +463,8 @@ summary {
 /* Plan and actions */
 .badge {
   display: inline-block;
-  border: 1px solid var(--border);
+  background: var(--tint);
+  border: 1px solid var(--accent);
   border-radius: 999px;
   padding: 0.1rem 0.7rem;
   font-size: 0.85rem;
@@ -404,7 +475,8 @@ summary {
   border-left: 4px solid var(--accent);
   padding: 0.4rem 0.75rem;
   margin: 0.5rem 0;
-  background: var(--bg);
+  background: var(--tint);
+  border-radius: 0 0.5rem 0.5rem 0;
 }
 .schedule {
   display: grid;
@@ -424,8 +496,18 @@ summary {
 }
 .action {
   border: 1px solid var(--border);
-  border-radius: 0.6rem;
-  padding: 0.8rem;
+  border-left: 5px solid var(--accent);
+  border-radius: 0.75rem;
+  padding: 0.9rem 1rem;
+  transition:
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.action:hover {
+  box-shadow: var(--shadow);
+}
+.action:has(input:checked) {
+  background: var(--tint);
 }
 .action h4 {
   margin-top: 0;
@@ -434,7 +516,12 @@ summary {
   margin: 0.35rem 0;
 }
 .impact {
+  display: inline-block;
   font-weight: 700;
+  background: var(--tint);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.1rem 0.75rem;
 }
 .assumption {
   color: var(--muted);
@@ -449,8 +536,9 @@ summary {
 }
 .stats div {
   border: 1px solid var(--border);
-  border-radius: 0.6rem;
-  padding: 0.6rem 0.8rem;
+  background: var(--tint);
+  border-radius: 0.75rem;
+  padding: 0.75rem 1rem;
 }
 .stats dt {
   color: var(--muted);
@@ -458,8 +546,9 @@ summary {
 }
 .stats dd {
   margin: 0;
-  font-size: 1.6rem;
-  font-weight: 700;
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--accent);
 }
 
 .chat-log {
@@ -473,8 +562,13 @@ summary {
   border-radius: 0.6rem;
   border: 1px solid var(--border);
 }
+.msg {
+  max-width: 92%;
+}
 .msg.user {
-  background: var(--bg);
+  background: var(--tint);
+  border-color: var(--accent);
+  justify-self: end;
 }
 .msg.error {
   color: var(--error);
